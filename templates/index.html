@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to XYZ Bank of India</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #ed8936;
+            --bg: #f7fafc;
+            --white: #ffffff;
+            --text: #2d3748;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', 'Inter', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+            padding: 20px;
+        }
+        .welcome-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            max-width: 900px;
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.6s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero {
+            padding: 60px 40px;
+            text-align: center;
+            background: var(--white);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .hero h1 {
+            font-size: 42px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .hero p {
+            font-size: 18px;
+            color: #718096;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+        .option-card {
+            background: var(--white);
+            border: 2px solid #edf2f7;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .option-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--secondary);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .option-card i {
+            font-size: 50px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            display: block;
+        }
+        .option-card h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        .option-card p {
+            font-size: 15px;
+            color: #718096;
+            line-height: 1.6;
+        }
+        .login-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-modal {
+            background: var(--white);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            animation: zoomIn 0.3s ease-out;
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #a0aec0;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #edf2f7;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: #f8fafc;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover { background: var(--primary); transform: translateY(-2px); }
+        .register-link {
+            text-align: center;
+            display: block;
+            margin-top: 20px;
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .alert {
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            color: white;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            animation: slideInRight 0.4s ease-out;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .alert-danger { background: #e53e3e; }
+        .alert-success { background: #38a169; }
+        .alert-warning { background: #d69e2e; }
+
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="welcome-container">
+        <div class="hero">
+            <h1>🏦 MJP Bank of India</h1>
+            <p>Experience the next generation of digital banking. Secure, seamless, and sophisticated.</p>
+        </div>
+        
+        <div class="options-grid">
+            <div class="option-card" onclick="openModal('customer')">
+                <i class="fa-solid fa-user-astronaut"></i>
+                <h2>Customer Login</h2>
+                <p>Access your personal accounts, transfer funds, and manage your wealth instantly.</p>
+            </div>
+            <div class="option-card" onclick="openModal('branch')">
+                <i class="fa-solid fa-building-columns"></i>
+                <h2>Branch Login</h2>
+                <p>Staff and Branch Management portal for operational excellence and customer service.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Login Modal -->
+    <div id="customerModal" class="login-overlay">
+        <div class="login-modal">
+            <span class="close-btn" onclick="closeModal('customer')">&times;</span>
+            <h2 style="margin-bottom: 30px; color: var(--primary);">Customer Login</h2>
+            <form action="/login" method="POST">
+                <input type="hidden" name="user_type" value="customer">
+                <div class="input-group">
+                    <label>Account Number</label>
+                    <input type="text" name="user_id" placeholder="ACCXXXXXXX" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn">Sign In to Dashboard</button>
+                <a href="/registration" class="register-link">New to XYZ Bank? Open an Account</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Branch Login Modal -->
+    <div id="branchModal" class="login-overlay">
+        <div class="login-modal">
+            <span class="close-btn" onclick="closeModal('branch')">&times;</span>
+            <h2 style="margin-bottom: 25px; color: var(--primary);">Branch Login</h2>
+            <form action="/branch_login" method="POST">
+                <div class="input-group">
+                    <label>Branch Code</label>
+                    <input type="text" name="branch_code" placeholder="e.g., B001" required>
+                </div>
+                <div class="input-group">
+                    <label>IFSC Code</label>
+                    <input type="text" name="ifsc" placeholder="XYZB0000001" required>
+                </div>
+                <div class="input-group">
+                    <label>Branch Name</label>
+                    <input type="text" name="branch_name" placeholder="Enter branch name" required>
+                </div>
+                <div class="input-group">
+                    <label>Admin Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn">Authenticate Branch</button>
+                <div style="margin-top: 15px; text-align: center; font-size: 13px; color: #718096;">
+                    Only authorized branch administrators can login here.
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(type) {
+            document.getElementById(type + 'Modal').style.display = 'flex';
+        }
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').style.display = 'none';
+        }
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.className === 'login-overlay') {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

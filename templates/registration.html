@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Customer Registration - SecureNet Bank</title>
+    <style>
+        :root { --primary-color: #1a365d; --secondary-color: #2b6cb0; --bg-color: #f7fafc; --text-color: #2d3748; --white: #ffffff; --border-color: #e2e8f0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 40px 20px; color: var(--text-color); }
+        .flash-container { width: 100%; max-width: 700px; margin-bottom: 15px; }
+        .alert { padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+        .alert-danger { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
+        .alert-success { background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; }
+        .register-wrapper { background: var(--white); width: 100%; max-width: 700px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; }
+        .register-header { background-color: var(--primary-color); color: var(--white); padding: 30px 20px; text-align: center; }
+        .register-header h2 { font-size: 24px; margin-bottom: 5px; }
+        .register-header p { font-size: 14px; opacity: 0.8; }
+        .form-container { padding: 30px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .input-group { margin-bottom: 5px; }
+        .full-width { grid-column: span 2; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+        .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 15px; transition: border-color 0.3s; background: white; }
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus { outline: none; border-color: var(--secondary-color); box-shadow: 0 0 0 3px rgba(43,108,176,0.1); }
+        .file-upload-wrapper { border: 2px dashed #cbd5e0; border-radius: 6px; padding: 15px; text-align: center; background: #f8fafc; cursor: pointer; transition: border-color 0.3s; }
+        .file-upload-wrapper:hover { border-color: var(--secondary-color); }
+        .file-upload-wrapper input[type="file"] { display: none; }
+        .file-upload-wrapper span { font-size: 14px; color: #718096; }
+        .submit-btn { width: 100%; padding: 14px; background-color: var(--secondary-color); color: var(--white); border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.3s; margin-top: 25px; grid-column: span 2; }
+        .submit-btn:hover { background-color: var(--primary-color); }
+        .login-link { text-align: center; margin-top: 20px; display: block; color: var(--secondary-color); text-decoration: none; font-size: 14px; font-weight: 500; grid-column: span 2; }
+        .login-link:hover { text-decoration: underline; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .full-width, .submit-btn, .login-link { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="register-wrapper">
+    <div class="register-header">
+        <h2>Open a New Account</h2>
+        <p>Complete your KYC to join SecureNet Bank</p>
+    </div>
+    <div class="form-container">
+        <!-- BUG FIX: action was "customer_dashboard.html" (static file), now correct Flask route -->
+        <form action="/register" method="POST" enctype="multipart/form-data" class="form-grid">
+
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="As per Govt ID" required>
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="tel" name="phone" pattern="[0-9]{10}" placeholder="10-digit number" required title="Please enter exactly 10 digits">
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="your@email.com" required>
+            </div>
+
+            <div class="input-group">
+                <label>Create Password</label>
+                <input type="password" name="password" placeholder="Min 6 characters" minlength="6" required>
+            </div>
+
+            <!-- NEW: Account type selector matching DB ENUM('Savings','Current') -->
+            <div class="input-group">
+                <label>Account Type</label>
+                <select name="account_type">
+                    <option value="Savings">Savings Account</option>
+                    <option value="Current">Current Account</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Residential Address</label>
+                <textarea name="address" rows="2" placeholder="Street, City, State, Pincode"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>KYC: Passport Photo</label>
+                <label class="file-upload-wrapper">
+                    <input type="file" name="photo" accept="image/*" onchange="updateFileName(this, 'photo-name')">
+                    <span id="photo-name">📷 Click to select photo</span>
+                </label>
+            </div>
+
+            <div class="input-group">
+                <label>KYC: Digital Signature</label>
+                <label class="file-upload-wrapper">
+                    <input type="file" name="signature" accept="image/*" onchange="updateFileName(this, 'sign-name')">
+                    <span id="sign-name">🖊️ Click to select signature</span>
+                </label>
+            </div>
+
+            <button type="submit" class="submit-btn">Open Bank Account</button>
+            <a href="/" class="login-link">Already have an account? Go to Login</a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input, spanId) {
+        const span = document.getElementById(spanId);
+        if (input.files && input.files.length > 0) {
+            span.textContent = "✅ " + input.files[0].name;
+            span.style.color = "#38a169";
+            span.style.fontWeight = "bold";
+        }
+    }
+</script>
+</body>
+</html>
